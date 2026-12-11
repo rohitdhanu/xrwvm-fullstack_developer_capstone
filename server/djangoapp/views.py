@@ -1,12 +1,12 @@
 # Uncomment the required imports before adding the code
 
-# from django.shortcuts import render
-# from django.http import HttpResponseRedirect, HttpResponse
-# from django.contrib.auth.models import User
-# from django.shortcuts import get_object_or_404, render, redirect
-# from django.contrib.auth import logout
-# from django.contrib import messages
-# from datetime import datetime
+from django.shortcuts import render
+from django.http import HttpResponseRedirect, HttpResponse
+from django.contrib.auth.models import User
+from django.shortcuts import get_object_or_404, render, redirect
+from django.contrib.auth import logout
+from django.contrib import messages
+from datetime import datetime
 
 from django.http import JsonResponse
 from django.contrib.auth import login, authenticate, logout
@@ -14,6 +14,7 @@ from django.contrib.auth.models import User
 from django.views.decorators.csrf import csrf_exempt
 import logging
 import json
+import requests
 # from .populate import initiate
 
 
@@ -88,12 +89,54 @@ def registration(request):
 # # Update the `get_dealerships` view to render the index page with
 # a list of dealerships
 # def get_dealerships(request):
+def get_dealerships(request, state=None):
+    try:
+        if state:
+            response = requests.get(
+                f'http://localhost:3030/fetchDealers/{state}'
+            )
+        else:
+            response = requests.get(
+                'http://localhost:3030/fetchDealers'
+            )
+
+        return JsonResponse({
+            "status": response.status_code,
+            "dealers": response.json()
+        })
+
+    except requests.RequestException as error:
+        return JsonResponse({
+            "status": 500,
+            "error": str(error)
+        }, status=500)
 # ...
+def get_dealer_details(request, dealer_id):
+    try:
+        response = requests.get(
+            f'http://localhost:3030/fetchDealer/{dealer_id}'
+        )
+        return JsonResponse({
+            "status": response.status_code,
+            "dealer": response.json()
+        })
+    except requests.RequestException as error:
+        return JsonResponse({"status": 500, "error": str(error)}, status=500)
 
 # Create a `get_dealer_reviews` view to render the reviews of a dealer
 # def get_dealer_reviews(request,dealer_id):
 # ...
-
+def get_dealer_reviews(request, dealer_id):
+    try:
+        response = requests.get(
+            f'http://localhost:3030/fetchReviews/dealer/{dealer_id}'
+        )
+        return JsonResponse({
+            "status": response.status_code,
+            "reviews": response.json()
+        })
+    except requests.RequestException as error:
+        return JsonResponse({"status": 500, "error": str(error)}, status=500)
 # Create a `get_dealer_details` view to render the dealer details
 # def get_dealer_details(request, dealer_id):
 # ...
