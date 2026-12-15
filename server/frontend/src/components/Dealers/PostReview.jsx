@@ -56,11 +56,11 @@ const PostReview = () => {
       body: jsoninput,
   });
 
-  const json = await res.json();
-  if (json.status === 200) {
-      window.location.href = window.location.origin+"/dealer/"+id;
-  }
-
+  if (res.ok) {
+    window.location.href = window.location.origin + "/dealer/" + id;
+} else {
+    alert("Error posting review. Please try again.");
+}
   }
   const get_dealer = async ()=>{
     const res = await fetch(dealer_url, {

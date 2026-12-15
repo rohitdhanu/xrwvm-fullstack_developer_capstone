@@ -11,6 +11,7 @@ from datetime import datetime
 from django.http import JsonResponse
 from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.models import User
+from .models import CarMake, CarModel
 from django.views.decorators.csrf import csrf_exempt
 import logging
 import json
@@ -142,5 +143,32 @@ def get_dealer_reviews(request, dealer_id):
 # ...
 
 # Create a `add_review` view to submit a review
-# def add_review(request):
+def get_cars(request):
+    carmodels = CarModel.objects.select_related('car_make').all()
+
+    car_list = [
+        {
+            "CarMake": carmodel.car_make.name,
+            "CarModel": carmodel.name
+        }
+        for carmodel in carmodels
+    ]
+
+    return JsonResponse({"CarModels": car_list})
+
+
+@csrf_exempt
+def add_review(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            response = requests.post(
+                'http://localhost:3030/insert_review',
+                json=data
+            )
+            return JsonResponse(response.json(), status=response.status_code)
+        except (requests.RequestException, json.JSONDecodeError) as error:
+            return JsonResponse({"error": str(error)}, status=500)
+
+    return JsonResponse({"error": "POST method required"}, status=405)
 # ...
