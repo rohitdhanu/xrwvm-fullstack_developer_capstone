@@ -16,7 +16,7 @@ from django.views.decorators.csrf import csrf_exempt
 import logging
 import json
 import requests
-# from .populate import initiate
+from .populate import initiate
 
 
 # Get an instance of a logger
@@ -144,17 +144,22 @@ def get_dealer_reviews(request, dealer_id):
 
 # Create a `add_review` view to submit a review
 def get_cars(request):
-    carmodels = CarModel.objects.select_related('car_make').all()
+    count = CarMake.objects.count()
+    print(count)
 
-    car_list = [
-        {
-            "CarMake": carmodel.car_make.name,
-            "CarModel": carmodel.name
-        }
-        for carmodel in carmodels
-    ]
+    if count == 0:
+        initiate()
 
-    return JsonResponse({"CarModels": car_list})
+    car_models = CarModel.objects.select_related('car_make')
+    cars = []
+
+    for car_model in car_models:
+        cars.append({
+            "CarModel": car_model.name,
+            "CarMake": car_model.car_make.name
+        })
+
+    return JsonResponse({"CarModels": cars})
 
 
 @csrf_exempt

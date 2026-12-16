@@ -16,6 +16,7 @@ class CarModel(models.Model):
         on_delete=models.CASCADE,
         related_name='car_models'
     )
+    dealer_id = models.IntegerField()
     name = models.CharField(max_length=100)
 
     CAR_TYPES = [
@@ -26,8 +27,9 @@ class CarModel(models.Model):
         ('HATCHBACK', 'Hatchback'),
     ]
 
-    type = models.CharField(max_length=20, choices=CAR_TYPES)
+    type = models.CharField(max_length=10, choices=CAR_TYPES, default='SUV')
     year = models.IntegerField(
+        default=2023,
         validators=[
             MinValueValidator(2015),
             MaxValueValidator(2023)
